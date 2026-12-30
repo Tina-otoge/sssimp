@@ -78,6 +78,7 @@ def prepare():
 
 
 def main():
-    jinja.globals["pages"] = PAGES
-    for page in PAGES:
+    pages = sorted(PAGES, key=lambda page: page.href)
+    jinja.globals["pages"] = pages
+    for page in pages:
         page.write()
