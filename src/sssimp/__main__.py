@@ -24,10 +24,10 @@ def run_generators():
             modules.add(module)
         if hasattr(module, "prepare"):
             sssimp.logger.info(f"Preparing {module.__name__}")
-            run_safely(module.prepare)
+            module.prepare()
     for module in modules:
         sssimp.logger.info(f"Running {module.__name__}")
-        run_safely(module.main)
+        module.main()
 
 
 def is_ignored(path: Path):
@@ -105,10 +105,12 @@ def main():
     sssimp.OUTPUT_DIR = args.output_dir
     sssimp.INPUT_DIR = args.input_dir
     sssimp.resolve()
+    if not args.watch:
+        return run()
+
+    # Only the watcher can recover from a failed build on the next change.
     while True:
-        run()
-        if not args.watch:
-            break
+        run_safely(run)
         try:
             wait_for_change()
         except KeyboardInterrupt:
